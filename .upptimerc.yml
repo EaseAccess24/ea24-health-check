@@ -7,6 +7,23 @@ sites:
     url: https://staging.easeaccess24.com/sign-in
   - name: EaseAccess24
     url: https://www.easeaccess24.com/
+  # Production services (EA24-1224). Checks and owners: RUNBOOK.md. A name change changes the
+  # service's slug, history and Workspace incidents, so keep names stable.
+  - name: Platform
+    url: https://app.easeaccess24.com/sign-in
+    maxResponseTime: 5000
+  - name: Crawler API
+    url: https://crawler.easeaccess24.com/health
+    maxResponseTime: 5000
+  - name: Crawler jobs
+    url: https://crawler.easeaccess24.com/health/jobs
+    maxResponseTime: 10000
+  - name: Widget script
+    url: https://widget.easeaccess24.com/sdk.js
+    maxResponseTime: 3000
+  - name: WorkBrain
+    url: https://automation.easeaccess24.com/healthz
+    maxResponseTime: 5000
 
 status-website:
   # Add your custom domain name, or remove the `cname` line if you don't have a domain

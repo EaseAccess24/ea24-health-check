@@ -93,6 +93,8 @@ incident only closes on an "up" reading.
 
 Edit `.upptimerc.yml` on `master`. Give new checks an explicit `slug:` and never change it: the
 slug is the history file and the Workspace incident key. Remove a check only while it is up (see
-above). Add the check to the table above with an
+above). Setup CI runs on any branch that changes `.upptimerc.yml` and commits live
+status (`history/`, `api/`, `graphs/`, `README.md`) to that branch; restore those to `master`'s
+version before merging, so a branch's readings never land on `master`. Add the check to the table above with an
 owner. A new check that answers non-2xx/3xx from the start will alert on the first run, so add it
 only once its URL works in production.

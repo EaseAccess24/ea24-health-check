@@ -40,19 +40,25 @@ So an outage reaches Slack 5–20 minutes after it starts.
 
 ### Crawler jobs (`/health/jobs`)
 
-The crawler counts runs of `crawl`, `single-page-scan`, `single-page-scan-batch` and `page-fix`
-in the last hour (up to 1,000 per outcome) and answers:
+The crawler looks at runs of `crawl`, `single-page-scan-batch` and `page-fix` **started** in the
+last hour. It counts failures (up to 1,000) and, only if there are 5 or more, enough completed runs
+to tell whether failures are at least half. `single-page-scan` is left out on purpose: it runs the
+public website checker, where URLs people type (dead, private, behind bot protection) fail runs.
 
 | Answer | HTTP | Means |
 |---|---|---|
 | `ok` | 200 | Fewer than 5 failed runs, or fewer than half of finished runs failed |
 | `failing` | 503 | 5+ failed runs (`FAILED`, `CRASHED`, `SYSTEM_FAILURE`, `TIMED_OUT`) that are at least half of the finished runs |
-| `unknown` | 200 | Trigger.dev didn't answer within 5 s, or both counts hit 1,000 so the rate can't be judged. Logged in Vercel; Trigger's own outages show on its status page, not as a page to us |
+| `unknown` | 200 | Trigger.dev didn't answer within 5 s, or more than 1,000 runs both failed and completed so the share can't be judged. Logged in Vercel; Trigger's own outages show on its status page, not as a page to us |
 | `misconfigured` | 503 | `TRIGGER_SECRET_KEY` is missing or refused, so the check can't work |
 
 Known false positive: `crawl` starts one run per batch of a site's pages, so one customer site
 that blocks the crawler (WAF, login loop) can fail 5+ runs in a quiet hour. Check which site the
 failed runs belong to in Trigger.dev before treating it as a platform outage.
+
+Not detected: runs that never start (a stuck queue or broken worker deploy leaves them `QUEUED`),
+which count as neither failed nor completed. The Trigger.dev deployment-failure alert below covers
+part of this.
 
 ## What the HTTP checks can't see
 
